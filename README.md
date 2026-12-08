@@ -1,32 +1,45 @@
 # KAELL
 
-Storage Hunters — Open World hub, KAELL skin.
+Storage Hunters — Open World hub. **Source is not shipped here.**
 Place: `98800969324557`
 
 ## Load
 
 ```lua
-loadstring(game:HttpGet("https://raw.githubusercontent.com/mochiiww/KAELL/main/hub.lua"))()
+loadstring(game:HttpGet("https://raw.githubusercontent.com/mochiiww/KAELL/main/loader.lua"))()
 ```
 
-## What's inside
+The loader asks for a key, checks it, then pulls `payload.lua`.
 
-- KochiUI v3 engine, KAELL branding (window name `KAELL`, status pill `KAELL`).
-- Background image `kaell_bg.png` dropped into the window (`opt.Background`).
-  - First run downloads `kaell_bg.png` from this repo into the executor workspace,
-    then hands it to `getcustomasset`.
-  - No `getcustomasset`? Upload `kaell_bg.png` to Roblox and set `BG_ASSET_ID`
-    in `hub.lua` (`local BG_ASSET_ID = "rbxassetid://..."`).
-- Tabs: Auctions (full auto cycle), Single Autos, Shop, Claims, Teleport.
-- Toggle menu: `RightShift`.
+## What is in this repo
 
-## Tweaks
+| File | What |
+|---|---|
+| `loader.lua` | key gate + device lock + payload fetcher (readable, no game logic) |
+| `payload.lua` | the actual hub — Prometheus-obfuscated (VM virtualisation, control-flow flattening, encrypted constants) |
+| `kaell_bg.png` | window background, auto-downloaded by the payload on first run |
 
-```lua
-local BG_ASSET_ID = ""                  -- rbxassetid://... to force your own image
-BackgroundImageTransparency = 0.28      -- 0 = solid, 0.8 = faint
-Transparency = 0.55                     -- window panel transparency
-SidebarTransparency = 0.55
-```
+Keys live in [`mochiiww/KAELL-keys`](https://github.com/mochiiww/KAELL-keys) → `keys.json`.
+Add a line = grant, delete a line = revoke (next run is rejected).
+
+## Toggle
+
+`RightShift` opens/closes the menu.
+
+## Reality check on "no one can take the source"
+
+Client-side Lua always ends up in the client. What this setup buys:
+
+- Source is gone from the repo — `payload.lua` is VM bytecode-ish Lua, every local
+  renamed, strings encrypted, control flow flattened. Reading it is a
+  devirtualisation project, not a copy-paste.
+- No key = no payload: the loader refuses before downloading, keys are per-user
+  and revocable, and a key is device-locked to the first machine that used it.
+- If someone does dump the payload anyway, they get the build they already can
+  run — the key list is still what decides who gets future updates.
+
+What it does **not** do: stop a determined reverser with a key. That requires
+server-side delivery (Luarmor / your own API returning the payload only to a
+validated client) — say the word and the loader can be swapped to that.
 
 build: ratman4080
