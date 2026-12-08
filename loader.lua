@@ -219,10 +219,14 @@ do
     title.InputEnded:Connect(function(i)
         if i.UserInputType == Enum.UserInputType.MouseButton1 then drag = false end
     end)
-    gui.InputChanged:Connect(function(i)
+    local UIS = game:GetService("UserInputService")
+    UIS.InputChanged:Connect(function(i)
         if drag and i.UserInputType == Enum.UserInputType.MouseMovement then
             frame.Position = frame.Position + UDim2.fromOffset(i.Delta.X, i.Delta.Y)
         end
+    end)
+    UIS.InputEnded:Connect(function(i)
+        if i.UserInputType == Enum.UserInputType.MouseButton1 then drag = false end
     end)
 
     setStatus = function(msg, good)
