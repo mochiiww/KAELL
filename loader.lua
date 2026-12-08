@@ -8,6 +8,10 @@
 local Players = game:GetService("Players")
 local CoreGui = game:GetService("CoreGui")
 local LP      = Players.LocalPlayer
+if not LP then
+    repeat task.wait(0.1) until Players.LocalPlayer
+    LP = Players.LocalPlayer
+end
 
 local KEYS_URL    = "https://raw.githubusercontent.com/mochiiww/KAELL-keys/main/keys.json"
 local PAYLOAD_URL = "https://raw.githubusercontent.com/mochiiww/KAELL/main/payload.lua"
@@ -121,7 +125,8 @@ end
 --==============================================================
 
 do
-    for _, root in ipairs({ CoreGui, LP:FindFirstChild("PlayerGui") }) do
+    local playerGui = LP and LP:FindFirstChild("PlayerGui")
+    for _, root in ipairs({ CoreGui, playerGui }) do
         local d = root and root:FindFirstChild(GUI_NAME)
         if d then pcall(function() d:Destroy() end) end
     end
